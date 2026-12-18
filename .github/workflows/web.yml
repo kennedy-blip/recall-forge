@@ -1,0 +1,25 @@
+name: Recall Forge Web
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject TypeScript before dependency installation
+        run: |
+          if find . -path ./.git -prune -o \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' -o -name '*.d.ts' -o -name 'tsconfig*.json' \) -print | grep -q .; then
+            echo "TypeScript artifacts are forbidden"; exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run check:ts
+      - run: npm run build
